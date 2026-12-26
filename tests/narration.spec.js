@@ -95,3 +95,14 @@ test('silent takes are rejected and a lost device can be retried', async ({ page
   await expect(page.locator('#begin-take')).toBeVisible();
   expect(await page.evaluate(() => window.track.readyState)).toBe('ended');
 });
+
+test('a recording is still there after trying another voice', async ({ page }) => {
+  await prepare(page);
+  await expect(page.locator('#elapsed')).toHaveText('0:01 / 3:00');
+  await page.locator('#end-take').click();
+  await page.locator('#keep-take').click();
+  await page.locator('#voice').selectOption('builtin/am_fenrir');
+  await page.locator('#voice').selectOption('own');
+  await expect(page.locator('#voice')).toHaveValue('own');
+  await expect(page.locator('#voicenote')).toHaveText('Your reel uses your recording.');
+});
