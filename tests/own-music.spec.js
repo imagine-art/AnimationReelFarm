@@ -170,6 +170,20 @@ test('a link and a new visit go back to the music of the style', async ({ page, 
   await expect(note(page)).toHaveText('');
 });
 
+// Firefox fills in the menu again after a reload. The file itself is gone.
+test('the editor still starts when the browser brings back "own music" without the file', async ({ page }) => {
+  const issues = watch(page);
+  await page.route(/editor/, async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback();
+    const response = await route.fetch();
+    const body = (await response.text()).replace('value="own">Use my own music', 'value="own" selected>Use my own music');
+    await route.fulfill({ response, body });
+  });
+  await open(page);
+  await expect(menu(page)).toHaveValue('auto');
+  expect(issues).toEqual([]);
+});
+
 test('layout: the music menu and its note fit on every screen', async ({ page }) => {
   await open(page);
   await pick(page, { ...SONG, name: `${'a very long name '.repeat(6)}.wav` });
